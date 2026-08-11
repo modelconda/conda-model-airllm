@@ -10,3 +10,6 @@ __pycache__/
 
 # Rendered from the .md source
 *.pdf
+# pixi environments
+.pixi/*
+!.pixi/config.toml
