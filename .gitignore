@@ -7,6 +7,13 @@ channel/
 # Python bytecode
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
 
 # setuptools build metadata
 *.egg-info/
