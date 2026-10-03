@@ -30,3 +30,12 @@ htmlcov/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Documentation output and local recording artifacts
+docs/_build/
+docs/node_modules/
+docs/_static/mermaid/
+demos/generated/
+demos/.env/
+examples/workspace/.conda/
+examples/workspace/conda.lock
