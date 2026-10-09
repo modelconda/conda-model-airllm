@@ -39,3 +39,6 @@ demos/generated/
 demos/.env/
 examples/workspace/.conda/
 examples/workspace/conda.lock
+
+# Local builder measurements, never published with recipes
+.builder-comparison/
