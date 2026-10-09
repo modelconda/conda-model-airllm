@@ -125,7 +125,7 @@ def test_chat_on_airllm_suggests_run_but_no_endpoint(monkeypatch, capsys):
 @pytest.fixture
 def adapter_prefix(tmp_path: Path) -> Path:
     prefix = tmp_path / "prefix"
-    script = prefix / "bin" / "conda-model-airllm"
+    script = prefix / "bin" / "python"
     script.parent.mkdir(parents=True)
     script.write_text("#!/bin/sh\n", encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
@@ -144,7 +144,7 @@ class _Recorder:
 
 @posix_only
 @pytest.mark.parametrize("msg_prefix", ["cm", "conda model"])
-def test_run_hands_off_to_the_adapter_script(adapter_prefix, monkeypatch, msg_prefix):
+def test_run_hands_off_to_target_python_module(adapter_prefix, monkeypatch, msg_prefix):
     recorder = _Recorder(status=7)
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
     monkeypatch.setattr(dispatch, "MSG_PREFIX", msg_prefix)
@@ -154,7 +154,10 @@ def test_run_hands_off_to_the_adapter_script(adapter_prefix, monkeypatch, msg_pr
     assert status == 7  # the adapter's exit status is forwarded
     [(argv, kwargs)] = recorder.calls
     assert argv == [
-        str(adapter_prefix / "bin" / "conda-model-airllm"),
+        str(adapter_prefix / "bin" / "python"),
+        "-I",
+        "-m",
+        "conda_model_airllm",
         "run",
         str(adapter_prefix),
         "/weights",
@@ -175,15 +178,14 @@ def test_extra_args_are_reported_as_ignored(adapter_prefix, monkeypatch, capsys)
     assert "--temp" not in recorder.calls[0][0]
 
 
-def test_missing_adapter_script_is_reported(tmp_path, monkeypatch, capsys):
+def test_missing_target_python_is_reported(tmp_path, monkeypatch, capsys):
     recorder = _Recorder()
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
 
     assert dispatch._run_airllm(str(tmp_path), "/w", "hi") == 1
 
     err = capsys.readouterr().err
-    assert f"conda-model-airllm not found in {tmp_path}" in err
-    assert "the engine (airllm-engine -> conda-model-airllm) is not installed" in err
+    assert f"Python not found in {tmp_path}" in err
     assert recorder.calls == []
 
 
@@ -195,7 +197,7 @@ def test_adapter_exec_failure_is_reported(adapter_prefix, monkeypatch, capsys):
     monkeypatch.setattr(dispatch.subprocess, "run", refuse)
 
     assert dispatch._run_airllm(str(adapter_prefix), "/w", "hi") == 1
-    assert "failed to exec conda-model-airllm" in capsys.readouterr().err
+    assert "failed to exec AirLLM module" in capsys.readouterr().err
 
 
 def test_runtime_dispatch_never_imports_the_adapter():
