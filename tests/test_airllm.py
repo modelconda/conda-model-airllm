@@ -11,7 +11,6 @@ import subprocess
 import sys
 import threading
 import time
-from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,36 +26,12 @@ from conda_model_runtime.exceptions import (
     PointerValidationError,
 )
 
+from tests.helpers import ANSI_STYLE, file_entry
+from tests.helpers import pointer as make_pointer
+
 ROOT = Path(__file__).resolve().parents[2]
 REVISION = "2" * 40
 VERSION = "4.0.0"
-
-
-def _file(filename: str, payload: bytes) -> dict:
-    return {
-        "filename": filename,
-        "source_url": f"https://example.invalid/{REVISION}/{filename}",
-        "source_sha256": sha256(payload).hexdigest(),
-        "size_bytes": len(payload),
-    }
-
-
-def _pointer(model_id: str = "airllm-model") -> dict:
-    return {
-        "schema_version": 2,
-        "model_id": model_id,
-        "format": "safetensors",
-        "quant": "bf16",
-        "engine": "airllm-engine",
-        "task": "text-generation",
-        "license": "Apache-2.0",
-        "source_revision": REVISION,
-        "weights_subpath": "",
-        "files": [
-            _file("model.safetensors", b"weights"),
-            _file("config.json", b"{}"),
-        ],
-    }
 
 
 def _install(prefix: Path, pointer: dict) -> Path:
@@ -71,18 +46,23 @@ def _default_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("CONDA_MODEL_CACHE", raising=False)
 
 
-posix_only = pytest.mark.skipif(
-    os.name == "nt",
-    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)",
-)
-
-
 @pytest.fixture
 def env(tmp_path: Path) -> tuple[Path, Path, dict]:
     if os.name == "nt":
         pytest.skip("AirLLM layer shards use POSIX flock (linux-64/osx-arm64 only)")
     prefix = tmp_path / "prefix"
-    pointer = _pointer()
+    pointer = make_pointer(
+        [
+            file_entry("model.safetensors", b"weights", revision=REVISION),
+            file_entry("config.json", b"{}", revision=REVISION),
+        ],
+        model_id="airllm-model",
+        format="safetensors",
+        quant="bf16",
+        engine="airllm-engine",
+        source_revision=REVISION,
+        weights_subpath="",
+    )
     return prefix, _install(prefix, pointer), pointer
 
 
@@ -142,7 +122,9 @@ class _Recorder:
         return subprocess.CompletedProcess(argv, self.status)
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 @pytest.mark.parametrize("msg_prefix", ["cm", "conda model"])
 def test_run_hands_off_to_target_python_module(adapter_prefix, monkeypatch, msg_prefix):
     recorder = _Recorder(status=7)
@@ -167,7 +149,9 @@ def test_run_hands_off_to_target_python_module(adapter_prefix, monkeypatch, msg_
     assert kwargs["env"][dispatch.MSG_PREFIX_ENV] == msg_prefix
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_extra_args_are_reported_as_ignored(adapter_prefix, monkeypatch, capsys):
     recorder = _Recorder()
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
@@ -189,7 +173,9 @@ def test_missing_target_python_is_reported(tmp_path, monkeypatch, capsys):
     assert recorder.calls == []
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_exec_failure_is_reported(adapter_prefix, monkeypatch, capsys):
     def refuse(argv, **kwargs):
         raise PermissionError(errno.EACCES, "Permission denied")
@@ -423,7 +409,9 @@ def _split_notice(prefix_text: str, derived: Path) -> str:
     )
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 @pytest.mark.parametrize("platform", ["linux", "darwin"])
 def test_adapter_splits_then_generates_in_one_quiet_process(stub_env, platform):
     derived = _derived(stub_env.prefix, stub_env.pointer, platform)
@@ -452,7 +440,9 @@ def test_adapter_splits_then_generates_in_one_quiet_process(stub_env, platform):
     assert os.path.samestat(token.stat(), (derived / paths.REF_NAME).stat())
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_second_run_reuses_the_split(stub_env):
     derived = _derived(stub_env.prefix, stub_env.pointer, "linux")
     _adapter(stub_env, "linux")
@@ -469,7 +459,9 @@ def test_adapter_second_run_reuses_the_split(stub_env):
     assert len(stub_env.calls()) == 2
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_notices_use_the_runtime_message_prefix(stub_env):
     derived = _derived(stub_env.prefix, stub_env.pointer, "linux")
 
@@ -478,7 +470,9 @@ def test_adapter_notices_use_the_runtime_message_prefix(stub_env):
     assert proc.stderr.startswith(_split_notice("cm", derived))
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_failed_split_leaves_no_marker_and_is_redone(stub_env):
     derived = _derived(stub_env.prefix, stub_env.pointer, "linux")
 
@@ -500,7 +494,9 @@ def test_failed_split_leaves_no_marker_and_is_redone(stub_env):
     assert (derived / "splitted_model" / "model.layers.0.safetensors").is_file()
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 @pytest.mark.parametrize("platform", ["linux", "darwin"])
 def test_adapter_verbose_keeps_raw_output(stub_env, platform):
     proc = _adapter(stub_env, platform, **{dispatch.VERBOSE_ENV: "1"})
@@ -514,7 +510,9 @@ def test_adapter_verbose_keeps_raw_output(stub_env, platform):
     assert "✓" not in proc.stderr and "\r" not in proc.stderr
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_usage_error_exits_2(stub_env):
     argv, environ = stub_env.command("linux")
     proc = subprocess.run(argv[:4], capture_output=True, text=True, env=environ)
@@ -540,12 +538,9 @@ assert "torch" not in sys.modules and "airllm" not in sys.modules
     assert "conda-model-airllm" in proc.stdout and "run" in proc.stdout
 
 
-_ANSI_STYLE = re.compile(r"\x1b\[[0-9;]*m")
-
-
 def _plain(text: str) -> str:
     """Drop colour codes, keeping the in-place redraw sequence (``\\r\\x1b[2K``)."""
-    return _ANSI_STYLE.sub("", text)
+    return ANSI_STYLE.sub("", text)
 
 
 def _adapter_on_tty(stub_env, platform, **extra_env):
@@ -574,7 +569,9 @@ def _adapter_on_tty(stub_env, platform, **extra_env):
     return stdout, b"".join(chunks).decode("utf-8").replace("\r\n", "\n")
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 @pytest.mark.parametrize("platform", ["linux", "darwin"])
 def test_adapter_draws_one_live_line_on_a_terminal(stub_env, platform):
     _adapter(stub_env, platform)  # split first, so this run only loads and generates
@@ -582,7 +579,7 @@ def test_adapter_draws_one_live_line_on_a_terminal(stub_env, platform):
     stderr = _plain(raw)
 
     assert stdout == "completion:3,4\n"
-    assert _ANSI_STYLE.search(raw)  # coloured on a terminal
+    assert ANSI_STYLE.search(raw)  # coloured on a terminal
     assert "\r\x1b[2K" in stderr
     assert re.search(r"airllm-model  starting AirLLM… +\d+s", stderr), stderr
     assert re.search(r"airllm-model  loading model… +\d+s", stderr), stderr
@@ -601,7 +598,9 @@ def test_adapter_draws_one_live_line_on_a_terminal(stub_env, platform):
     assert "splitting" not in stderr
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_draws_before_importing_torch(stub_env):
     _, raw = _adapter_on_tty(stub_env, "linux", AIRLLM_STUB_TORCH_MARKER="1")
     stderr = _plain(raw)
@@ -610,7 +609,9 @@ def test_adapter_draws_before_importing_torch(stub_env):
     assert stderr.index("starting AirLLM…") < stderr.index("<torch imported>")
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_draws_the_split_then_loads_and_generates(stub_env):
     stdout, raw = _adapter_on_tty(stub_env, "linux")
     stderr = _plain(raw)
@@ -631,7 +632,9 @@ def test_adapter_draws_the_split_then_loads_and_generates(stub_env):
     assert re.fullmatch(r"✓ airllm-model  2 tokens in \d+s · \d+\.\d s/tok\n", final)
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_omits_the_layer_field_without_its_hook(stub_env):
     _adapter(stub_env, "linux")
     stdout, raw = _adapter_on_tty(stub_env, "linux", AIRLLM_STUB_NO_LAYER_HOOK="1")
@@ -644,11 +647,13 @@ def test_adapter_omits_the_layer_field_without_its_hook(stub_env):
     assert "✓ airllm-model  2 tokens in " in stderr
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_honours_no_color_on_a_terminal(stub_env):
     _, raw = _adapter_on_tty(stub_env, "linux", NO_COLOR="1")
 
-    assert not _ANSI_STYLE.search(raw)
+    assert not ANSI_STYLE.search(raw)
     assert "\r\x1b[2K" in raw  # still redrawn in place
     assert "✓ airllm-model  2 tokens in " in raw
 
@@ -773,7 +778,9 @@ class _FakeTerminal:
         pass
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_adapter_notice_is_its_own_line_above_the_live_line(env, monkeypatch):
     prefix, model_dir, _ = env
     _FakeEngine(monkeypatch)
@@ -826,7 +833,9 @@ def test_layer_shard_error_is_a_materialization_error():
 # --- lock --------------------------------------------------------------------------------------
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_lock_wait_is_reported_once(env):
     import fcntl
 
@@ -853,7 +862,9 @@ def test_lock_wait_is_reported_once(env):
     assert entered.is_set() and len(waits) == 1
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_uncontended_lock_does_not_report_a_wait(env):
     prefix, _, pointer = env
     derived = _derived(prefix, pointer)
@@ -923,7 +934,18 @@ def test_conda_model_run_verbose_flag(monkeypatch, verbose):
 
 
 def test_derived_key_is_stable_and_content_addressed():
-    pointer = _pointer()
+    pointer = make_pointer(
+        [
+            file_entry("model.safetensors", b"weights", revision=REVISION),
+            file_entry("config.json", b"{}", revision=REVISION),
+        ],
+        model_id="airllm-model",
+        format="safetensors",
+        quant="bf16",
+        engine="airllm-engine",
+        source_revision=REVISION,
+        weights_subpath="",
+    )
     reordered = dict(pointer, files=list(reversed(pointer["files"])))
     renamed = dict(pointer, model_id="other-name", source_revision="3" * 40)
 
@@ -933,7 +955,11 @@ def test_derived_key_is_stable_and_content_addressed():
     assert key != layer_shards.derived_key(pointer, "4.0.1", "safetensors")
     assert key != layer_shards.derived_key(pointer, VERSION, "mlx")
     changed = dict(
-        pointer, files=[_file("model.safetensors", b"other"), pointer["files"][1]]
+        pointer,
+        files=[
+            file_entry("model.safetensors", b"other", revision=REVISION),
+            pointer["files"][1],
+        ],
     )
     assert key != layer_shards.derived_key(changed, VERSION, "safetensors")
 
@@ -1079,7 +1105,18 @@ def test_cross_filesystem_reference_retains_with_one_notice(env, monkeypatch):
 
 
 def test_pointer_cannot_declare_a_reference_token():
-    pointer = _pointer()
+    pointer = make_pointer(
+        [
+            file_entry("model.safetensors", b"weights", revision=REVISION),
+            file_entry("config.json", b"{}", revision=REVISION),
+        ],
+        model_id="airllm-model",
+        format="safetensors",
+        quant="bf16",
+        engine="airllm-engine",
+        source_revision=REVISION,
+        weights_subpath="",
+    )
     pointer["files"][1]["filename"] = ".airllm-ref-" + "0" * 64
 
     with pytest.raises(PointerValidationError, match="layer-shard reference prefix"):
@@ -1106,11 +1143,24 @@ def test_env_only_gc_reaps_token_and_sweep_collects_derived(env):
     assert not derived.exists()
 
 
-@posix_only
+@pytest.mark.posix(
+    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
+)
 def test_sweep_keeps_derived_dir_referenced_by_another_env(tmp_path):
     root = tmp_path / "root"
     first, second = root / "envs" / "a", root / "envs" / "b"
-    pointer = _pointer()
+    pointer = make_pointer(
+        [
+            file_entry("model.safetensors", b"weights", revision=REVISION),
+            file_entry("config.json", b"{}", revision=REVISION),
+        ],
+        model_id="airllm-model",
+        format="safetensors",
+        quant="bf16",
+        engine="airllm-engine",
+        source_revision=REVISION,
+        weights_subpath="",
+    )
     dirs = [_install(prefix, pointer) for prefix in (first, second)]
     derived = Path(_ensure(first, dirs[0], pointer))
     assert _ensure(second, dirs[1], pointer) == str(derived)
