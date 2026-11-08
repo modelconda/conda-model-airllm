@@ -27,7 +27,7 @@ from conda_model_runtime.exceptions import (
     PointerValidationError,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 REVISION = "2" * 40
 VERSION = "4.0.0"
 
