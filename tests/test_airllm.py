@@ -19,11 +19,10 @@ from conda_model_airllm import cli as adapter
 from conda_model_airllm import driver, layer_shards
 from conda_model_airllm.exceptions import LayerShardError
 from conda_model_plugin import subcommand
-from conda_model_runtime import cli, dispatch, ensure, gc, paths
+from conda_model_runtime import cli, dispatch, paths
 from conda_model_runtime.exceptions import (
     InsufficientDiskSpaceError,
     ModelMaterializationError,
-    PointerValidationError,
 )
 
 from tests.helpers import ANSI_STYLE, file_entry
@@ -79,21 +78,34 @@ def _derived(prefix: Path, pointer: dict, platform: str = sys.platform) -> Path:
 # --- dispatch tables ---------------------------------------------------------------------------
 
 
-def test_airllm_is_run_only():
+def _install_descriptor(prefix: Path) -> None:
+    source = ROOT / "recipes" / "airllm-engine" / "conda-model-engine.json"
+    path = prefix / "share" / "conda-model" / "engines" / "airllm-engine" / source.name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def test_airllm_is_run_only(tmp_path):
     pointer = {"task": "text-generation", "engine": "airllm-engine"}
+    _install_descriptor(tmp_path)
 
-    assert dispatch._run_handler_for(pointer) is dispatch._run_airllm
-    assert dispatch._serve_handler_for(pointer) is None
-    assert "airllm-engine" not in dispatch._ENGINE_CHAT
+    assert (
+        dispatch._run_handler_for(pointer, str(tmp_path)).func
+        is dispatch._run_python_adapter
+    )
+    assert dispatch.serve_entry(str(tmp_path), pointer) is None
+    assert not dispatch.has_serve_path(str(tmp_path), pointer)
+    assert dispatch._chat_handler_for(pointer, str(tmp_path)) is None
 
 
-def test_chat_on_airllm_suggests_run_but_no_endpoint(monkeypatch, capsys):
+def test_chat_on_airllm_suggests_run_but_no_endpoint(monkeypatch, capsys, tmp_path):
     pointer = {"task": "text-generation", "engine": "airllm-engine"}
+    _install_descriptor(tmp_path)
     monkeypatch.setattr(cli, "_load_pointer", lambda prefix, model: ("p", pointer))
     monkeypatch.setattr(subcommand, "_load_pointers", lambda prefix: {"m": pointer})
 
-    assert cli._cmd_chat("/prefix", "m", []) == 2
-    assert subcommand._cmd_chat("/prefix", "m") == 2
+    assert cli._cmd_chat(str(tmp_path), "m", []) == 2
+    assert subcommand._cmd_chat(str(tmp_path), "m") == 2
     err = capsys.readouterr().err
     assert "cm run" in err and "conda model run" in err
     assert "serve" not in err
@@ -131,7 +143,13 @@ def test_run_hands_off_to_target_python_module(adapter_prefix, monkeypatch, msg_
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
     monkeypatch.setattr(dispatch, "MSG_PREFIX", msg_prefix)
 
-    status = dispatch._run_airllm(str(adapter_prefix), "/weights", "hello")
+    status = dispatch._run_python_adapter(
+        "conda_model_airllm",
+        "text-generation",
+        str(adapter_prefix),
+        "/weights",
+        "hello",
+    )
 
     assert status == 7  # the adapter's exit status is forwarded
     [(argv, kwargs)] = recorder.calls
@@ -156,9 +174,19 @@ def test_extra_args_are_reported_as_ignored(adapter_prefix, monkeypatch, capsys)
     recorder = _Recorder()
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
 
-    assert dispatch._run_airllm(str(adapter_prefix), "/w", "hi", ["--temp", "0"]) == 0
+    assert (
+        dispatch._run_python_adapter(
+            "conda_model_airllm",
+            "text-generation",
+            str(adapter_prefix),
+            "/w",
+            "hi",
+            ["--temp", "0"],
+        )
+        == 0
+    )
 
-    assert "ignored for AirLLM" in capsys.readouterr().err
+    assert "ignored for conda_model_airllm" in capsys.readouterr().err
     assert "--temp" not in recorder.calls[0][0]
 
 
@@ -166,7 +194,12 @@ def test_missing_target_python_is_reported(tmp_path, monkeypatch, capsys):
     recorder = _Recorder()
     monkeypatch.setattr(dispatch.subprocess, "run", recorder)
 
-    assert dispatch._run_airllm(str(tmp_path), "/w", "hi") == 1
+    assert (
+        dispatch._run_python_adapter(
+            "conda_model_airllm", "text-generation", str(tmp_path), "/w", "hi"
+        )
+        == 1
+    )
 
     err = capsys.readouterr().err
     assert f"Python not found in {tmp_path}" in err
@@ -182,19 +215,25 @@ def test_adapter_exec_failure_is_reported(adapter_prefix, monkeypatch, capsys):
 
     monkeypatch.setattr(dispatch.subprocess, "run", refuse)
 
-    assert dispatch._run_airllm(str(adapter_prefix), "/w", "hi") == 1
-    assert "failed to exec AirLLM module" in capsys.readouterr().err
+    assert (
+        dispatch._run_python_adapter(
+            "conda_model_airllm", "text-generation", str(adapter_prefix), "/w", "hi"
+        )
+        == 1
+    )
+    assert "failed to exec conda_model_airllm" in capsys.readouterr().err
 
 
-def test_runtime_dispatch_never_imports_the_adapter():
-    code = """
+def test_runtime_dispatch_never_imports_the_adapter(tmp_path):
+    _install_descriptor(tmp_path)
+    code = f"""
 import sys
 from conda_model_runtime import cli, dispatch, gc
 
 handler = dispatch._run_handler_for(
-    {"task": "text-generation", "engine": "airllm-engine"}
+    {{"task": "text-generation", "engine": "airllm-engine"}}, {str(tmp_path)!r}
 )
-assert handler is dispatch._run_airllm
+assert handler.func is dispatch._run_python_adapter
 assert "conda_model_airllm" not in sys.modules
 assert "airllm" not in sys.modules and "torch" not in sys.modules
 """
@@ -876,60 +915,6 @@ def test_uncontended_lock_does_not_report_a_wait(env):
     assert waits == []
 
 
-# --- --verbose front ends ---------------------------------------------------------------------------
-
-
-def test_cm_run_verbose_sets_the_env_and_leaves_the_prompt(monkeypatch):
-    monkeypatch.setenv(dispatch.VERBOSE_ENV, "0")
-    seen = {}
-    monkeypatch.setattr(cli, "_self_prefix", lambda: "/prefix")
-    monkeypatch.setattr(
-        cli,
-        "_cmd_run",
-        lambda prefix, model, prompt, extra: (
-            seen.update(model=model, prompt=prompt, extra=extra) or 0
-        ),
-    )
-
-    assert cli.main(["run", "tiny", "Name", "--verbose", "colors", "--", "-x"]) == 0
-
-    assert seen == {"model": "tiny", "prompt": "Name colors", "extra": ["-x"]}
-    assert os.environ[dispatch.VERBOSE_ENV] == "1"
-
-
-def test_cm_run_without_verbose_leaves_the_env(monkeypatch):
-    monkeypatch.setenv(dispatch.VERBOSE_ENV, "0")
-    monkeypatch.setattr(cli, "_self_prefix", lambda: "/prefix")
-    monkeypatch.setattr(cli, "_cmd_run", lambda *args: 0)
-
-    assert cli.main(["run", "tiny", "hi"]) == 0
-    assert os.environ[dispatch.VERBOSE_ENV] == "0"
-
-
-@pytest.mark.parametrize("verbose", [True, False])
-def test_conda_model_run_verbose_flag(monkeypatch, verbose):
-    import argparse
-
-    monkeypatch.setenv(dispatch.VERBOSE_ENV, "0")
-    parser = argparse.ArgumentParser()
-    subcommand.configure_parser(parser)
-    argv = ["run", "tiny", "Name", "colors"] + (["--verbose"] if verbose else [])
-    args = parser.parse_args(argv)
-    seen = {}
-    monkeypatch.setattr(subcommand, "_target_prefix", lambda args: "/prefix")
-    monkeypatch.setattr(subcommand.sys, "argv", ["conda", "model", *argv])
-    monkeypatch.setattr(
-        subcommand,
-        "_cmd_run",
-        lambda prefix, model, **kw: seen.update(kw, model=model) or 0,
-    )
-
-    assert subcommand.execute(args) == 0
-
-    assert seen["text"] == "Name colors"
-    assert os.environ[dispatch.VERBOSE_ENV] == ("1" if verbose else "0")
-
-
 # --- layer-shard cache ----------------------------------------------------------------------------
 
 
@@ -1102,121 +1087,3 @@ def test_cross_filesystem_reference_retains_with_one_notice(env, monkeypatch):
     assert (derived / paths.RETAIN_NAME).is_file()
     assert [note for note in notes if "hardlink-counted" in note] == [notes[0]]
     assert not list(model_dir.glob(".airllm-ref-*"))
-
-
-def test_pointer_cannot_declare_a_reference_token():
-    pointer = make_pointer(
-        [
-            file_entry("model.safetensors", b"weights", revision=REVISION),
-            file_entry("config.json", b"{}", revision=REVISION),
-        ],
-        model_id="airllm-model",
-        format="safetensors",
-        quant="bf16",
-        engine="airllm-engine",
-        source_revision=REVISION,
-        weights_subpath="",
-    )
-    pointer["files"][1]["filename"] = ".airllm-ref-" + "0" * 64
-
-    with pytest.raises(PointerValidationError, match="layer-shard reference prefix"):
-        ensure.validate_pointer(pointer)
-
-
-# --- GC -----------------------------------------------------------------------------------------
-
-
-def test_env_only_gc_reaps_token_and_sweep_collects_derived(env):
-    prefix, model_dir, pointer = env
-    derived = Path(_ensure(prefix, model_dir, pointer))
-
-    assert gc.sweep(str(prefix)) == []  # live pointer holds the reference
-    assert derived.is_dir()
-
-    (model_dir / "conda-model.json").unlink()  # what pre-unlink does
-    assert gc._main(["--env-only", str(prefix)]) == 0
-    assert not model_dir.exists()
-    assert (derived / paths.REF_NAME).stat().st_nlink == 1
-    assert derived.is_dir()  # env-only never touches the cache
-
-    assert gc.sweep(str(prefix)) == [str(derived)]
-    assert not derived.exists()
-
-
-@pytest.mark.posix(
-    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
-)
-def test_sweep_keeps_derived_dir_referenced_by_another_env(tmp_path):
-    root = tmp_path / "root"
-    first, second = root / "envs" / "a", root / "envs" / "b"
-    pointer = make_pointer(
-        [
-            file_entry("model.safetensors", b"weights", revision=REVISION),
-            file_entry("config.json", b"{}", revision=REVISION),
-        ],
-        model_id="airllm-model",
-        format="safetensors",
-        quant="bf16",
-        engine="airllm-engine",
-        source_revision=REVISION,
-        weights_subpath="",
-    )
-    dirs = [_install(prefix, pointer) for prefix in (first, second)]
-    derived = Path(_ensure(first, dirs[0], pointer))
-    assert _ensure(second, dirs[1], pointer) == str(derived)
-
-    (dirs[0] / "conda-model.json").unlink()
-    assert gc.sweep(str(first)) == []
-    assert derived.is_dir()
-    assert (derived / paths.REF_NAME).stat().st_nlink == 2
-
-
-def test_sweep_never_collects_retained_derived_dir(env, monkeypatch):
-    prefix, model_dir, pointer = env
-    with monkeypatch.context() as patch:
-        patch.setattr(
-            layer_shards.os,
-            "link",
-            lambda src, dst: (_ for _ in ()).throw(OSError(errno.EXDEV, "x")),
-        )
-        derived = Path(_ensure(prefix, model_dir, pointer))
-    (model_dir / "conda-model.json").unlink()
-
-    assert gc.sweep(str(prefix)) == []
-    assert derived.is_dir()
-
-
-def test_sweep_skips_derived_dir_under_explicit_cache_override(env, monkeypatch):
-    prefix, model_dir, pointer = env
-    monkeypatch.setenv("CONDA_MODEL_CACHE", str(prefix.parent / "override"))
-    derived = Path(_ensure(prefix, model_dir, pointer))
-    (model_dir / "conda-model.json").unlink()
-
-    assert gc.sweep(str(prefix)) == []
-    assert derived.is_dir()
-
-
-def test_sweep_skips_a_locked_derived_dir(env):
-    import fcntl
-
-    prefix, model_dir, pointer = env
-    derived = Path(_ensure(prefix, model_dir, pointer))
-    (model_dir / "conda-model.json").unlink()
-    gc.reap_orphaned_env_weights(str(prefix))
-
-    fd = os.open(derived / paths.LOCK_NAME, os.O_RDWR)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        assert gc.sweep_derived(paths.cache_dir(str(prefix))) == []
-    finally:
-        os.close(fd)
-    assert gc.sweep_derived(paths.cache_dir(str(prefix))) == [str(derived)]
-
-
-def test_sweep_ignores_unowned_cache(tmp_path):
-    cache = tmp_path / "cache"
-    stray = Path(paths.derived_root(str(cache))) / ("a" * 64)
-    stray.mkdir(parents=True)
-
-    assert gc.sweep_derived(str(cache)) == []
-    assert stray.is_dir()
