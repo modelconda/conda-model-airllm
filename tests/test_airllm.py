@@ -1,4 +1,7 @@
-"""AirLLM engine: runtime hand-off, the conda-model-airllm adapter, layer-shard cache, and GC."""
+"""AirLLM engine: the conda-model-airllm adapter and its layer-shard cache.
+
+The runtime's hand-off to adapters is tested engine-agnostically in tests/runtime/test_python_adapter.py.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +9,6 @@ import errno
 import json
 import os
 import re
-import stat
 import subprocess
 import sys
 import threading
@@ -18,8 +20,7 @@ import pytest
 from conda_model_airllm import cli as adapter
 from conda_model_airllm import driver, layer_shards
 from conda_model_airllm.exceptions import LayerShardError
-from conda_model_plugin import subcommand
-from conda_model_runtime import cli, dispatch, paths
+from conda_model_runtime import dispatch, paths
 from conda_model_runtime.exceptions import (
     InsufficientDiskSpaceError,
     ModelMaterializationError,
@@ -73,174 +74,6 @@ def _key(pointer: dict, platform: str = sys.platform) -> str:
 
 def _derived(prefix: Path, pointer: dict, platform: str = sys.platform) -> Path:
     return Path(paths.derived_dir(str(prefix), _key(pointer, platform)))
-
-
-# --- dispatch tables ---------------------------------------------------------------------------
-
-
-def _install_descriptor(prefix: Path) -> None:
-    source = ROOT / "recipes" / "airllm-engine" / "conda-model-engine.json"
-    path = prefix / "share" / "conda-model" / "engines" / "airllm-engine" / source.name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
-
-
-def test_airllm_is_run_only(tmp_path):
-    pointer = {"task": "text-generation", "engine": "airllm-engine"}
-    _install_descriptor(tmp_path)
-
-    assert (
-        dispatch._run_handler_for(pointer, str(tmp_path)).func
-        is dispatch._run_python_adapter
-    )
-    assert dispatch.serve_entry(str(tmp_path), pointer) is None
-    assert not dispatch.has_serve_path(str(tmp_path), pointer)
-    assert dispatch._chat_handler_for(pointer, str(tmp_path)) is None
-
-
-def test_chat_on_airllm_suggests_run_but_no_endpoint(monkeypatch, capsys, tmp_path):
-    pointer = {"task": "text-generation", "engine": "airllm-engine"}
-    _install_descriptor(tmp_path)
-    monkeypatch.setattr(cli, "_load_pointer", lambda prefix, model: ("p", pointer))
-    monkeypatch.setattr(subcommand, "_load_pointers", lambda prefix: {"m": pointer})
-
-    assert cli._cmd_chat(str(tmp_path), "m", []) == 2
-    assert subcommand._cmd_chat(str(tmp_path), "m") == 2
-    err = capsys.readouterr().err
-    assert "cm run" in err and "conda model run" in err
-    assert "serve" not in err
-
-
-# --- runtime hand-off ----------------------------------------------------------------------------
-
-
-@pytest.fixture
-def adapter_prefix(tmp_path: Path) -> Path:
-    prefix = tmp_path / "prefix"
-    script = prefix / "bin" / "python"
-    script.parent.mkdir(parents=True)
-    script.write_text("#!/bin/sh\n", encoding="utf-8")
-    script.chmod(script.stat().st_mode | stat.S_IXUSR)
-    return prefix
-
-
-class _Recorder:
-    def __init__(self, status: int = 0) -> None:
-        self.calls: list[tuple[list[str], dict]] = []
-        self.status = status
-
-    def __call__(self, argv, **kwargs):
-        self.calls.append((argv, kwargs))
-        return subprocess.CompletedProcess(argv, self.status)
-
-
-@pytest.mark.posix(
-    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
-)
-@pytest.mark.parametrize("msg_prefix", ["cm", "conda model"])
-def test_run_hands_off_to_target_python_module(adapter_prefix, monkeypatch, msg_prefix):
-    recorder = _Recorder(status=7)
-    monkeypatch.setattr(dispatch.subprocess, "run", recorder)
-    monkeypatch.setattr(dispatch, "MSG_PREFIX", msg_prefix)
-
-    status = dispatch._run_python_adapter(
-        "conda_model_airllm",
-        "text-generation",
-        str(adapter_prefix),
-        "/weights",
-        "hello",
-    )
-
-    assert status == 7  # the adapter's exit status is forwarded
-    [(argv, kwargs)] = recorder.calls
-    assert argv == [
-        str(adapter_prefix / "bin" / "python"),
-        "-I",
-        "-m",
-        "conda_model_airllm",
-        "run",
-        str(adapter_prefix),
-        "/weights",
-        "hello",
-    ]
-    assert kwargs["stdin"] is subprocess.DEVNULL
-    assert kwargs["env"][dispatch.MSG_PREFIX_ENV] == msg_prefix
-
-
-@pytest.mark.posix(
-    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
-)
-def test_extra_args_are_reported_as_ignored(adapter_prefix, monkeypatch, capsys):
-    recorder = _Recorder()
-    monkeypatch.setattr(dispatch.subprocess, "run", recorder)
-
-    assert (
-        dispatch._run_python_adapter(
-            "conda_model_airllm",
-            "text-generation",
-            str(adapter_prefix),
-            "/w",
-            "hi",
-            ["--temp", "0"],
-        )
-        == 0
-    )
-
-    assert "ignored for conda_model_airllm" in capsys.readouterr().err
-    assert "--temp" not in recorder.calls[0][0]
-
-
-def test_missing_target_python_is_reported(tmp_path, monkeypatch, capsys):
-    recorder = _Recorder()
-    monkeypatch.setattr(dispatch.subprocess, "run", recorder)
-
-    assert (
-        dispatch._run_python_adapter(
-            "conda_model_airllm", "text-generation", str(tmp_path), "/w", "hi"
-        )
-        == 1
-    )
-
-    err = capsys.readouterr().err
-    assert f"Python not found in {tmp_path}" in err
-    assert recorder.calls == []
-
-
-@pytest.mark.posix(
-    reason="AirLLM layer shards use POSIX flock (airllm-engine targets linux-64/osx-arm64)"
-)
-def test_adapter_exec_failure_is_reported(adapter_prefix, monkeypatch, capsys):
-    def refuse(argv, **kwargs):
-        raise PermissionError(errno.EACCES, "Permission denied")
-
-    monkeypatch.setattr(dispatch.subprocess, "run", refuse)
-
-    assert (
-        dispatch._run_python_adapter(
-            "conda_model_airllm", "text-generation", str(adapter_prefix), "/w", "hi"
-        )
-        == 1
-    )
-    assert "failed to exec conda_model_airllm" in capsys.readouterr().err
-
-
-def test_runtime_dispatch_never_imports_the_adapter(tmp_path):
-    _install_descriptor(tmp_path)
-    code = f"""
-import sys
-from conda_model_runtime import cli, dispatch, gc
-
-handler = dispatch._run_handler_for(
-    {{"task": "text-generation", "engine": "airllm-engine"}}, {str(tmp_path)!r}
-)
-assert handler.func is dispatch._run_python_adapter
-assert "conda_model_airllm" not in sys.modules
-assert "airllm" not in sys.modules and "torch" not in sys.modules
-"""
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "runtime")
-
-    subprocess.run([sys.executable, "-S", "-c", code], check=True, env=env)
 
 
 # --- the adapter, run as a process against stub AirLLM/torch modules ------------------------------
