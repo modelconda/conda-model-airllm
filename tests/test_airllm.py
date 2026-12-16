@@ -20,8 +20,8 @@ import pytest
 from conda_model_airllm import cli as adapter
 from conda_model_airllm import driver, layer_shards
 from conda_model_airllm.exceptions import LayerShardError
-from conda_model_runtime import dispatch, paths
-from conda_model_runtime.exceptions import (
+from conda_model_core import dispatch, paths
+from conda_model_core.exceptions import (
     InsufficientDiskSpaceError,
     ModelMaterializationError,
 )
