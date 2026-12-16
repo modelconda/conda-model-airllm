@@ -30,12 +30,12 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from conda_model_runtime.progress import fmt_elapsed
+from conda_model_core.progress import fmt_elapsed
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from conda_model_runtime.progress import StatusLine
+    from conda_model_core.progress import StatusLine
 
 MAX_NEW_TOKENS = 256
 # AirLLM modules whose module-global `tqdm` is replaced by `QuietTqdm` (see the module docstring).

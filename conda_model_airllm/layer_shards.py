@@ -20,7 +20,7 @@ in the verified weights, and is expensive to produce, so it is treated like a ca
 
 The on-disk names (``paths.LOCK_NAME`` and friends) belong to the runtime, because
 ``conda remove`` runs GC from base, where this adapter is never installed. This module produces the
-split; ``conda_model_runtime.gc`` collects it. It never imports AirLLM: the split itself is the
+split; ``conda_model_core.gc`` collects it. It never imports AirLLM: the split itself is the
 caller's ``AutoModel.from_pretrained``, run inside ``prepared``.
 """
 
@@ -36,9 +36,9 @@ import stat
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
-from conda_model_runtime import paths
-from conda_model_runtime.exceptions import InsufficientDiskSpaceError
-from conda_model_runtime.paths import LOCK_NAME, MARKER_NAME, REF_NAME, RETAIN_NAME
+from conda_model_core import paths
+from conda_model_core.exceptions import InsufficientDiskSpaceError
+from conda_model_core.paths import LOCK_NAME, MARKER_NAME, REF_NAME, RETAIN_NAME
 
 from .exceptions import LayerShardError
 

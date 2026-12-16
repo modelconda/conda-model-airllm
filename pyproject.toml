@@ -7,7 +7,7 @@ name = "conda-model-airllm"
 version = "0.1.0"
 description = "AirLLM adapter for conda-model: layer-shard cache, status line, and one-shot generation"
 requires-python = ">=3.10"
-# No PyPI dependencies: conda provides conda-model-runtime, airllm and torch (see the recipe).
+# No PyPI dependencies: conda provides conda-model-core, airllm and torch (see the recipe).
 dependencies = []
 
 [tool.setuptools]

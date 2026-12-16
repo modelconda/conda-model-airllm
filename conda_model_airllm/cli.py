@@ -25,13 +25,13 @@ import os
 import sys
 import time
 
-from conda_model_runtime.dispatch import MSG_PREFIX_ENV, verbose_enabled
-from conda_model_runtime.ensure import load_pointer
-from conda_model_runtime.exceptions import (
+from conda_model_core.dispatch import MSG_PREFIX_ENV, verbose_enabled
+from conda_model_core.ensure import load_pointer
+from conda_model_core.exceptions import (
     InsufficientDiskSpaceError,
     PointerValidationError,
 )
-from conda_model_runtime.progress import StatusLine
+from conda_model_core.progress import StatusLine
 
 from . import driver, layer_shards
 from .exceptions import LayerShardError
