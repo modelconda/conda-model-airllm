@@ -1,0 +1,969 @@
+version: 7
+platforms:
+- name: linux-64
+  virtual-packages:
+  - __unix=0=0
+  - __linux=4.18
+  - __glibc=2.28
+  - __archspec=0=x86_64
+- name: osx-arm64
+  virtual-packages:
+  - __unix=0=0
+  - __osx=13.0
+  - __archspec=0=m1
+environments:
+  default:
+    channels:
+    - url: https://repo.anaconda.com/pkgs/main/
+    indexes:
+    - https://pypi.org/simple
+    packages:
+      linux-64:
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/_libgcc_mutex-0.1-main.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/_openmp_mutex-5.1-52_gnu.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/bzip2-1.0.8-h5eee18b_6.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/ld_impl_linux-64-2.44-h9e0c5a2_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libexpat-2.10.0-h7354ed3_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libffi-3.4.8-h06d3fd0_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-15.2.0-h69a1729_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-ng-15.2.0-h166f726_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libmpdec-4.0.1-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-15.2.0-h39759b7_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-ng-15.2.0-hc03a8fd_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libuuid-2.42.4-h2fbb257_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libxcb-1.17.0-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libzlib-1.3.2-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/lz4-c-1.9.4-h7354ed3_5.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/ncurses-6.6-hfaaeb4e_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/openssl-3.5.10-h1b28b03_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/pthread-stubs-0.3-h47b2149_2.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/python-3.15.3-h428e99f_100_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/python_abi-3.15-5_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/readline-8.3-hc2a1206_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/sqlite-3.54.1-h795bf6d_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/tk-9.0.4-h3840b71_1.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libx11-1.8.14-h65de747_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxau-1.0.12-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxdmcp-1.1.5-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-xorgproto-2025.1-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xz-5.8.4-h140a991_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/zlib-1.3.2-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/zstd-1.5.7-h11fc155_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
+      - pypi: ../conda-model/runtime
+      - pypi: ./
+      osx-arm64:
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/bzip2-1.0.8-h80987f9_6.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libcxx-23.1.4-he82aabc_1.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libexpat-2.10.0-h50f4ffc_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libffi-3.4.8-h4a3ca97_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libmpdec-4.0.1-haa24f5a_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libzlib-1.3.2-hb4cf58c_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/lz4-c-1.9.4-hd7fd590_5.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/ncurses-6.6-h2f07c83_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/openssl-3.5.10-ha0b305a_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.15.3-h6a95711_100_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python_abi-3.15-5_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/readline-8.3-h0b18652_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/sqlite-3.54.1-h1cce5ff_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/tk-9.0.4-h4792a3e_1.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.4-h9596fca_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zlib-1.3.2-hb4cf58c_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zstd-1.5.7-h817c040_0.conda
+      - pypi: ../conda-model/runtime
+      - pypi: ./
+  dev:
+    channels:
+    - url: https://repo.anaconda.com/pkgs/main/
+    indexes:
+    - https://pypi.org/simple
+    packages:
+      linux-64:
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/_libgcc_mutex-0.1-main.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/_openmp_mutex-5.1-52_gnu.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/bzip2-1.0.8-h5eee18b_6.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/iniconfig-2.3.1-py315h06a4308_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/ld_impl_linux-64-2.44-h9e0c5a2_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libexpat-2.10.0-h7354ed3_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libffi-3.4.8-h06d3fd0_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-15.2.0-h69a1729_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-ng-15.2.0-h166f726_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libmpdec-4.0.1-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-15.2.0-h39759b7_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-ng-15.2.0-hc03a8fd_8.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libuuid-2.42.4-h2fbb257_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libxcb-1.17.0-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/libzlib-1.3.2-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/lz4-c-1.9.4-h7354ed3_5.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/ncurses-6.6-hfaaeb4e_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/openssl-3.5.10-h1b28b03_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/packaging-26.3-py315h06a4308_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/pluggy-1.7.0-py315h06a4308_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/pthread-stubs-0.3-h47b2149_2.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/pygments-2.21.0-py315h06a4308_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/pytest-9.1.1-py315h06a4308_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/python-3.15.3-h428e99f_100_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/python_abi-3.15-5_cp315.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/readline-8.3-hc2a1206_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/ruff-0.16.8-py315h553a12c_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/sqlite-3.54.1-h795bf6d_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/tk-9.0.4-h3840b71_1.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libx11-1.8.14-h65de747_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxau-1.0.12-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxdmcp-1.1.5-h9b100fa_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-xorgproto-2025.1-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/xz-5.8.4-h140a991_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/zlib-1.3.2-h47b2149_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/linux-64/zstd-1.5.7-h11fc155_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
+      - pypi: ../conda-model/runtime
+      - pypi: ./
+      osx-arm64:
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/bzip2-1.0.8-h80987f9_6.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/iniconfig-2.3.1-py313hca03da5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libcxx-23.1.4-he82aabc_1.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libexpat-2.10.0-h50f4ffc_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libffi-3.4.8-h4a3ca97_3.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libmpdec-4.0.1-haa24f5a_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libzlib-1.3.2-hb4cf58c_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/ncurses-6.6-h2f07c83_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/openssl-3.5.10-ha0b305a_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/packaging-26.3-py313hca03da5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pluggy-1.7.0-py313hca03da5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pygments-2.21.0-py313hca03da5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pytest-9.1.1-py313hca03da5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.13.18-hc2e2225_100_cp313.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python_abi-3.13-5_cp313.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/readline-8.3-h0b18652_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/ruff-0.16.8-py313h46fb4a7_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/sqlite-3.54.1-h1cce5ff_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/tk-8.6.15-hcd8a7d5_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.4-h9596fca_0.conda
+      - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zlib-1.3.2-hb4cf58c_0.conda
+      - pypi: ../conda-model/runtime
+      - pypi: ./
+packages:
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/_libgcc_mutex-0.1-main.conda
+  sha256: 476626712f60e5ef0fe04c354727152b1ee5285d57ccd3575c7be930122bd051
+  md5: c3473ff8bdb3d124ed5ff11ec380d6f9
+  size: 3473
+  timestamp: 1562011674792
+  indexed_timestamp: 1562011674792
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/_openmp_mutex-5.1-52_gnu.conda
+  build_number: 52
+  sha256: 2f2c16a33f51ba032e8d4929b4d2e9173d81931d8d280a4a4a85a2412e8bdaf0
+  md5: 8c74a3d91bfc4b484c91ed7201f84fba
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 6672
+  timestamp: 1779131107752
+  indexed_timestamp: 1779131107752
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/bzip2-1.0.8-h5eee18b_6.conda
+  sha256: 235f266d5f9c3c61748bb1af0eff21bc7ed2a2a356b97ff28d9c1135039b08b0
+  md5: f21a3ff51c1b271977f53ce956a69297
+  depends:
+  - libgcc-ng >=11.2.0
+  license: bzip2-1.0.8
+  license_family: BSD
+  size: 268384
+  timestamp: 1714510571510
+  indexed_timestamp: 1714510571510
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/iniconfig-2.3.1-py315h06a4308_0.conda
+  sha256: 25b75fdf9bb2f2dab81bf10158fd3e4f99c5e6f668123cf049ec51e2048b50a0
+  md5: c7d8037f1133e894d9fe02a0a6eeddc3
+  depends:
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  license: MIT
+  license_family: MIT
+  size: 24974
+  timestamp: 1792800507811
+  indexed_timestamp: 1792800507811
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/ld_impl_linux-64-2.44-h9e0c5a2_3.conda
+  sha256: 4a4875ab4354d4a1bf1695850efad8787d7063387ed6b5aec5ecb659869e2590
+  md5: c563bb71f4df90fc3b92cde204827564
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  constrains:
+  - binutils_impl_linux-64 2.44
+  license: GPL-3.0-only
+  license_family: GPL
+  size: 742162
+  timestamp: 1773255564362
+  indexed_timestamp: 1773255564362
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libexpat-2.10.0-h7354ed3_0.conda
+  sha256: 1d29ff2965eae93da3520725b14f98e6c726b87cacbab817afe3c311c6a4f16b
+  md5: e281b5956ecb304017b4519113d62e27
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  constrains:
+  - expat 2.10.0.*
+  license: MIT
+  license_family: MIT
+  size: 135103
+  timestamp: 1793730140265
+  indexed_timestamp: 1793730140265
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libffi-3.4.8-h06d3fd0_3.conda
+  sha256: d000d5d1843f472c7c8f750af2113013c74e9dcdcbe58220568d9d37df5a8607
+  md5: cc7c0dee0dd82e6cb7ac6bc41abb68ea
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  license: MIT
+  license_family: MIT
+  size: 140210
+  timestamp: 1781629198803
+  indexed_timestamp: 1781629198803
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-15.2.0-h69a1729_8.conda
+  sha256: 10fbca6e0cc0da1018f82f3c92e3841e734e704dbfee5df88ae652a49d8b402f
+  md5: 44a53b93cf0953bde4b0f4e610cef1c3
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - _openmp_mutex * *_gnu
+  constrains:
+  - libgomp 15.2.0 h4751f2c_8
+  - libgcc-ng ==15.2.0=*_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  size: 822224
+  timestamp: 1779212817826
+  indexed_timestamp: 1779212817826
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libgcc-ng-15.2.0-h166f726_8.conda
+  sha256: 3b4b734309a58b3ded42e01aecfbb91b029ad22d768a4c9f0f4f0006a3172203
+  md5: b3f01816cd1e046648fff257be7b0248
+  depends:
+  - libgcc 15.2.0 h69a1729_8
+  - _libgcc_mutex * main
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  size: 28452
+  timestamp: 1779212820023
+  indexed_timestamp: 1779212820023
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libmpdec-4.0.1-h47b2149_0.conda
+  sha256: 3ae6cd8965057a5ad2102bb7f598f4fc3cf1c8cdda5abf5d27793dfd17acbb06
+  md5: 6c61b97b64a27eacbd3bb9df0a16a7f9
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 90621
+  timestamp: 1781726017751
+  indexed_timestamp: 1781726017751
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-15.2.0-h39759b7_8.conda
+  sha256: 30b7a96c0f1f527d16ec9ec7f80404f34d4b916332cca0634111ed077d7fc870
+  md5: 157776d72d1eba48854127f461b729cc
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc 15.2.0 h69a1729_8
+  constrains:
+  - libstdcxx-ng ==15.2.0=*_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  size: 3902423
+  timestamp: 1779212830666
+  indexed_timestamp: 1779212830666
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libstdcxx-ng-15.2.0-hc03a8fd_8.conda
+  sha256: 35c3aff92b054a79655da09d4435faefcd7b23303d225b327065db9d263766ed
+  md5: 1b632358fe0c3badbd77b81ac05a48c2
+  depends:
+  - libstdcxx 15.2.0 h39759b7_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  size: 28504
+  timestamp: 1779212854288
+  indexed_timestamp: 1779212854288
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libuuid-2.42.4-h2fbb257_0.conda
+  sha256: 27b4332ff1f37e0340e8029774ec79e42a46b5323e4140ffdafec1824ebdfe3b
+  md5: a98b4291ddaae0537201ca53108ae8e1
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 24936
+  timestamp: 1793205029370
+  indexed_timestamp: 1793205029370
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libxcb-1.17.0-h9b100fa_0.conda
+  sha256: f9cd1564fc83261ddba7496404f18143d4f8fda52e42c040005c1b1ad3e47f56
+  md5: fdf0d380fa3809a301e2dbc0d5183883
+  depends:
+  - libgcc-ng >=11.2.0
+  - pthread-stubs
+  - xorg-libxau >=1.0.12,<2.0a0
+  - xorg-libxdmcp >=1.1.5,<2.0a0
+  license: MIT
+  license_family: MIT
+  size: 440690
+  timestamp: 1746022211479
+  indexed_timestamp: 1746022211479
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/libzlib-1.3.2-h47b2149_0.conda
+  sha256: 02b0d3bad12d15c668f06a32283907608bcfb49ca40d9d09d3bcfe6bd4765f31
+  md5: d78e716b8773cada946b76eaa4e6a471
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  constrains:
+  - zlib 1.3.2
+  license: Zlib
+  license_family: OTHER
+  size: 61662
+  timestamp: 1780962696261
+  indexed_timestamp: 1780962696261
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/lz4-c-1.9.4-h7354ed3_5.conda
+  sha256: 1dbe45752d84df4b5bf0d565667b25af47b2e5f71dac48a94005b01685e675ef
+  md5: 66a8a9e87baa7d1c8c7ceb77d0c3908e
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 147630
+  timestamp: 1782922294827
+  indexed_timestamp: 1782922294827
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/ncurses-6.6-hfaaeb4e_0.conda
+  sha256: a080cfac9b51bb62dcd54823622e602cd8cd8d67406c76cbbdfc0602f9e822b8
+  md5: f48732796aeb8f94aaebd16cee789513
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libstdcxx >=14
+  license: MIT AND X11
+  license_family: MIT
+  size: 914805
+  timestamp: 1787317003297
+  indexed_timestamp: 1787317003297
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/openssl-3.5.10-h1b28b03_0.conda
+  sha256: b7861a8ed8de8f2807b3896edd0e131faab9be800aa9f121ef835f7f28b43f27
+  md5: b08b0eb90db8366cf2ca6d8f61cd3130
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - ca-certificates
+  - libgcc >=14
+  license: Apache-2.0
+  license_family: Apache
+  size: 5942274
+  timestamp: 1797016076297
+  indexed_timestamp: 1797265495442
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/packaging-26.3-py315h06a4308_0.conda
+  sha256: f711f65129385b2b2c842987f0137fa4893edc48970198f59d4df293424ff104
+  md5: 0d7dffff3ac9d8a39b21fddee25453c9
+  depends:
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  license: Apache-2.0 or BSD-2-Clause
+  license_family: Apache
+  size: 401641
+  timestamp: 1792007986307
+  indexed_timestamp: 1792007986307
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/pluggy-1.7.0-py315h06a4308_0.conda
+  sha256: 042e2ba737cb6ddddcad28be514dc9d76980d9cef755cdda31c5f0d3117c3b24
+  md5: 696f59be13c6a436c838de25539ab669
+  depends:
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  license: MIT
+  license_family: MIT
+  size: 62033
+  timestamp: 1793910186906
+  indexed_timestamp: 1793910186906
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/pthread-stubs-0.3-h47b2149_2.conda
+  sha256: f9ccf45615a75712116b79a4b02fbc69e681b4e82d65a0dd11430fac3244623c
+  md5: bcec658a2b5d21bbb5bf97c4548a7cf3
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  license: MIT
+  license_family: MIT
+  size: 7522
+  timestamp: 1784896794533
+  indexed_timestamp: 1784896794533
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/pygments-2.21.0-py315h06a4308_0.conda
+  sha256: 391571cd2e1acdd29f08d557e899314392ba02f4da8bd583f136933e7fc7c1aa
+  md5: 8bea081648893ee10e644521b0ec7228
+  depends:
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 5075169
+  timestamp: 1792016081826
+  indexed_timestamp: 1792016081826
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/pytest-9.1.1-py315h06a4308_0.conda
+  sha256: 112ba52f69b4555468e27855e76aea07624ad4cbc22fc89f3084fda55207016a
+  md5: 96a881c807e4072e7a4ec228d5448569
+  depends:
+  - iniconfig >=1.0.1
+  - packaging >=22
+  - pluggy >=1.5,<2
+  - pygments >=2.7.2
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  constrains:
+  - attrs >=19.2
+  - hypothesis >=3.56
+  - pytest-faulthandler >=2
+  license: MIT
+  license_family: MIT
+  size: 1396366
+  timestamp: 1792019400566
+  indexed_timestamp: 1792019400566
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/python-3.15.3-h428e99f_100_cp315.conda
+  build_number: 100
+  sha256: 331407060e461493ec32ca8b8733f0395b70f2c5b2a0d97dafd5efb378e884e3
+  md5: 2cb371c562c02f44c5dfb3ef45954bbd
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - bzip2 >=1.0.8,<2.0a0
+  - ld_impl_linux-64 >=2.36.1
+  - libexpat >=2.10.0,<3.0a0
+  - libffi >=3.4.8,<3.5.0a0
+  - libgcc >=14
+  - libmpdec >=4.0.1,<5.0a0
+  - libuuid >=2.42.4,<3.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - openssl >=3.5.10,<4.0a0
+  - python_abi 3.15.* *_cp315
+  - readline >=8.3,<9.0a0
+  - sqlite >=3.54.1,<4.0a0
+  - tk >=9.0.4,<9.1.0a0
+  - tzdata
+  - xz >=5.8.4,<6.0a0
+  - zstd >=1.5.7,<1.6.0a0
+  license: PSF-2.0
+  license_family: PSF
+  size: 29207802
+  timestamp: 1797275799241
+  indexed_timestamp: 1797330390200
+  python_site_packages_path: lib/python3.15/site-packages
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/python_abi-3.15-5_cp315.conda
+  build_number: 5
+  sha256: fb8df702dbee850fd5370067887043401744da956ae19cc7da6b7975a7beae6e
+  md5: 97e7ff70f6f3c7959551228321d4aaff
+  constrains:
+  - python 3.15.* *_cp315
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 5578
+  timestamp: 1790773292662
+  indexed_timestamp: 1790773292662
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/readline-8.3-hc2a1206_0.conda
+  sha256: 0a438fa74f2776bde137017d6c18214b5da65b557f6a59f877fa4e091582f789
+  md5: 8578e006d4ef5cb98a6cda232b3490f6
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc-ng >=11.2.0
+  - ncurses >=6.5,<7.0a0
+  license: GPL-3.0-only
+  license_family: GPL
+  size: 481826
+  timestamp: 1754485653893
+  indexed_timestamp: 1754485653893
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/ruff-0.16.8-py315h553a12c_0.conda
+  sha256: 7593361143f69727225adfc0b3e0e71a42b7743e60fb9315ef9245cd7c21a1e7
+  md5: fae1c4b4aafd1407dadf58807c2b7d86
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - python >=3.15,<3.16.0a0
+  - python_abi 3.15.* *_cp315
+  license: MIT
+  license_family: MIT
+  size: 7814958
+  timestamp: 1792023807117
+  indexed_timestamp: 1792023807117
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/sqlite-3.54.1-h795bf6d_0.conda
+  sha256: 4b77e46deb119fab3e2b8c829fc791b7467d56214afe674ff62e22c2a31bf39e
+  md5: aa961950902decd58ff93a44ad86b214
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - readline >=8.3,<9.0a0
+  - zlib >=1.3.2,<2.0a0
+  license: blessing
+  license_family: Other
+  size: 1330079
+  timestamp: 1794393516761
+  indexed_timestamp: 1794393516761
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/tk-9.0.4-h3840b71_1.conda
+  sha256: eb425d7d3f6634de41be0474a4fe1f08863b12f952329fd1678443f81df7dd00
+  md5: 6980ac2e139299815f2905f852ede56c
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libzlib >=1.3.2,<2.0a0
+  - xorg-libx11 >=1.8.12,<2.0a0
+  - zlib
+  license: TCL
+  license_family: BSD
+  size: 4152864
+  timestamp: 1786632730062
+  indexed_timestamp: 1786632730062
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libx11-1.8.14-h65de747_0.conda
+  sha256: bfa0f3f6232453ef46663209af0d5f59f179f609e39ba8c36c8afaabd61473b1
+  md5: b2f04deb8085b15c3d4d60a92e380e67
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libxcb >=1.17.0,<2.0a0
+  - xorg-xorgproto >=2024.1
+  - xorg-xorgproto >=2025.1,<2026.0a0
+  license: MIT
+  license_family: MIT
+  size: 839520
+  timestamp: 1792574232944
+  indexed_timestamp: 1792574232944
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxau-1.0.12-h9b100fa_0.conda
+  sha256: 68acf87da69a0237d5083798a9cc9b89d2887a84a5323aa740006b53cd5159ef
+  md5: a8005a9f6eb903e113cd5363e8a11459
+  depends:
+  - libgcc-ng >=11.2.0
+  license: MIT
+  license_family: MIT
+  size: 13582
+  timestamp: 1745958707989
+  indexed_timestamp: 1745958707989
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-libxdmcp-1.1.5-h9b100fa_0.conda
+  sha256: 459c8497d1c22b020404b481fa12011abeb27d8eefde37dd4ac9f5a443fd5ac7
+  md5: c284a09ddfba81d9c4e740110f09ea06
+  depends:
+  - libgcc-ng >=11.2.0
+  license: MIT
+  license_family: MIT
+  size: 19260
+  timestamp: 1745992279492
+  indexed_timestamp: 1745992279492
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/xorg-xorgproto-2025.1-h47b2149_0.conda
+  sha256: 1fc1b37830927279255d31775497f8abf5b872e924ed48fedab129ee6a75657a
+  md5: 8a3b4f37da6497f1475e151bdc91c611
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  constrains:
+  - xorg-xwaylandproto <0.0.0a
+  - xorg-scrnsaverproto <0.0.0a
+  - xorg-dmxproto <0.0.0a
+  - xorg-xf86vidmodeproto <0.0.0a
+  - xorg-xineramaproto <0.0.0a
+  - xorg-glproto <0.0.0a
+  - xorg-compositeproto <0.0.0a
+  - xorg-xcmiscproto <0.0.0a
+  - xorg-presentproto <0.0.0a
+  - xorg-fontsproto <0.0.0a
+  - xorg-xf86bigfontproto <0.0.0a
+  - xorg-xextproto <0.0.0a
+  - xorg-videoproto <0.0.0a
+  - xorg-recordproto <0.0.0a
+  - xorg-resourceproto <0.0.0a
+  - xorg-dri3proto <0.0.0a
+  - xorg-renderproto <0.0.0a
+  - xorg-fixesproto <0.0.0a
+  - xorg-randrproto <0.0.0a
+  - xorg-applewmproto <0.0.0a
+  - xorg-dri2proto <0.0.0a
+  - xorg-damageproto <0.0.0a
+  - xorg-kbproto <0.0.0a
+  - xorg-xproto <0.0.0a
+  - xorg-xf86driproto <0.0.0a
+  - xorg-dpmsproto <0.0.0a
+  - xorg-inputproto <0.0.0a
+  - xorg-xf86dgaproto <0.0.0a
+  - xorg-bigreqsproto <0.0.0a
+  license: MIT
+  license_family: MIT
+  size: 567811
+  timestamp: 1787843486359
+  indexed_timestamp: 1787843486359
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/xz-5.8.4-h140a991_0.conda
+  sha256: d9383d80b09c9cbb3b1b689f173e84d6e75a4a61ecd4eebee6dae0adc6441793
+  md5: 7712927976fb4031fa3ff6424106b3de
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  license: LGPL-2.1-or-later and GPL-2.0-or-later and 0BSD
+  license_family: GPL2
+  size: 667254
+  timestamp: 1790074363481
+  indexed_timestamp: 1790074363481
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/zlib-1.3.2-h47b2149_0.conda
+  sha256: 4bb61142e8fe22510086c1030e1ff3ad4888ebf9bf0a11e9931594e8549a9d42
+  md5: 95257497fc7a2390d61d46eebd18bdb5
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc >=14
+  - libzlib 1.3.2 h47b2149_0
+  license: Zlib
+  license_family: OTHER
+  size: 94060
+  timestamp: 1780962698054
+  indexed_timestamp: 1780962698054
+- conda: https://repo.anaconda.com/pkgs/main/linux-64/zstd-1.5.7-h11fc155_0.conda
+  sha256: 5d1b1c5041b80b47d2ff06c0ebda0c334f53f521efac824fc79a139cfd9fc4f5
+  md5: 93b0e546434bfb874aeefd6bb6cf40bb
+  depends:
+  - __glibc >=2.28,<3.0.a0
+  - libgcc-ng >=11.2.0
+  - libstdcxx-ng >=11.2.0
+  - libzlib >=1.3.1,<2.0a0
+  - lz4-c >=1.9.4,<1.10.0a0
+  - xz >=5.6.4,<6.0a0
+  license: BSD-3-Clause AND GPL-2.0-or-later
+  license_family: BSD
+  size: 622604
+  timestamp: 1758039176606
+  indexed_timestamp: 1758039176606
+- conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
+  sha256: 4ad208f1bf97793ee4ccc174bed5051228ad718b46bf37ccfebd753f0245ec2f
+  md5: 9c8523a6237e25087575572d866cd823
+  depends:
+  - __unix
+  license: MPL-2.0
+  license_family: Other
+  size: 112792
+  timestamp: 1797268147857
+  indexed_timestamp: 1797277213943
+- conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
+  sha256: 52adc4b0a9cce2ffb8ad319d54b7c940ae7961f7caf7ce6851eec4b3f542c368
+  md5: 448fc60cd3fb615bf69e242f8aa22914
+  license: CC-PDDC OR BSD-3-Clause
+  license_family: BSD
+  size: 119652
+  timestamp: 1783948460184
+  indexed_timestamp: 1783948460184
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/bzip2-1.0.8-h80987f9_6.conda
+  sha256: a99e7ae89274837bfa706a7f8bcb970520d909a84b9fa1d63ddce1305d96121c
+  md5: 27a1ffbd30ff6427c112a733410e2f57
+  license: bzip2-1.0.8
+  license_family: BSD
+  size: 132212
+  timestamp: 1714510571033
+  indexed_timestamp: 1714510571033
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/iniconfig-2.3.1-py313hca03da5_0.conda
+  sha256: ed6d0f509c66a83a9ca3ec23c4fb8ee28f968b32bb3b118ec2c0f69bc18b6545
+  md5: c0efa390d8619d01fc30611434f27f92
+  depends:
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  license: MIT
+  license_family: MIT
+  size: 23717
+  timestamp: 1792662075071
+  indexed_timestamp: 1792662075071
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libcxx-23.1.4-he82aabc_1.conda
+  sha256: 99e2450400ef403b06fac8fc7fe324879e5e5f9aa872182f6f2b0611a3795fd6
+  md5: 27c0378c5b2ad1d31862fc87eeee8768
+  depends:
+  - __osx >=12.1
+  license: Apache-2.0 WITH LLVM-exception
+  license_family: Apache
+  size: 324399
+  timestamp: 1793028425600
+  indexed_timestamp: 1793028425600
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libexpat-2.10.0-h50f4ffc_0.conda
+  sha256: 3c014fc7a6eb1cd92e75c26d2f8ad9fc7760afa065356ca84ace6c114458a656
+  md5: 161bba7a26ca0c59b4561e5c04d36173
+  depends:
+  - __osx >=12.1
+  constrains:
+  - expat 2.10.0.*
+  license: MIT
+  license_family: MIT
+  size: 122699
+  timestamp: 1793730160974
+  indexed_timestamp: 1793730160974
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libffi-3.4.8-h4a3ca97_3.conda
+  sha256: 7526776e86af792dd19f5a231012b31459f555a40ea1263924073808f9af5ca4
+  md5: 326b7c1e607c02cafbe73d8850faf103
+  depends:
+  - __osx >=12.1
+  - libcxx >=20
+  license: MIT
+  license_family: MIT
+  size: 118043
+  timestamp: 1781629213320
+  indexed_timestamp: 1781629213320
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libmpdec-4.0.1-haa24f5a_0.conda
+  sha256: dc881ac87ba5ec4deb1a7845ab9b3c84a8906b9713c5ce842540c3bfe24a380e
+  md5: 846740b7e983e4a4843f60f9c0dd757b
+  depends:
+  - __osx >=12.1
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 71769
+  timestamp: 1781726019172
+  indexed_timestamp: 1781726019172
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/libzlib-1.3.2-hb4cf58c_0.conda
+  sha256: b2bffcb648bc7c524d48f817b2bbb1a25c6cd002eda850f60aae953209c3b8b1
+  md5: 9d41b3c3d95b77ef480c540be1bebeea
+  depends:
+  - __osx >=12.1
+  constrains:
+  - zlib 1.3.2
+  license: Zlib
+  license_family: OTHER
+  size: 45849
+  timestamp: 1780962565552
+  indexed_timestamp: 1780962565552
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/lz4-c-1.9.4-hd7fd590_5.conda
+  sha256: 4866270bdd6df95c2395578568e443b5948cc09d3bcbeb6296faddb8f221bcdf
+  md5: b97ccf527a239a8a6f5662d0bc17aab3
+  depends:
+  - __osx >=12.1
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 132254
+  timestamp: 1782922286869
+  indexed_timestamp: 1782922286869
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/ncurses-6.6-h2f07c83_0.conda
+  sha256: dc496ccda618f90fc817339ac7ec469ca839843c81481ef838a7095379a57b59
+  md5: 56f189fa54a4ae78476fd8f593085abd
+  depends:
+  - __osx >=12.1
+  license: MIT AND X11
+  license_family: MIT
+  size: 848725
+  timestamp: 1787316900841
+  indexed_timestamp: 1787316900841
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/openssl-3.5.10-ha0b305a_0.conda
+  sha256: a58006c44d5f91d8ce989e6e92c3b520559d0c426b72181ff83126e51565a37c
+  md5: 088d636b1ca5bd3e00ff613173dcf4a8
+  depends:
+  - __osx >=12.1
+  - ca-certificates
+  license: Apache-2.0
+  license_family: Apache
+  size: 4901812
+  timestamp: 1797020031606
+  indexed_timestamp: 1797265495442
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/packaging-26.3-py313hca03da5_0.conda
+  sha256: d8960728e5151294744fe68fb407aba1fff1c20cf50b23dd2826b83b4f8d7f5b
+  md5: 9203350bcf5c40498178f46339b0a4a2
+  depends:
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  license: Apache-2.0 or BSD-2-Clause
+  license_family: Apache
+  size: 389784
+  timestamp: 1786955254565
+  indexed_timestamp: 1786955254565
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pluggy-1.7.0-py313hca03da5_0.conda
+  sha256: 12364062775dd8f50caf214f5cbf198e7cd1e065ca4ecb2c7c6aa5e824491876
+  md5: bc13b4de5f46f8fdec8a78833bcfe0a6
+  depends:
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  license: MIT
+  license_family: MIT
+  size: 59152
+  timestamp: 1793702147843
+  indexed_timestamp: 1793702147843
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pygments-2.21.0-py313hca03da5_0.conda
+  sha256: 4314697e6123cb1fe524b851e17f5ab32a11c897d60ec31935e17daf08118e69
+  md5: 2b30a13c111be0589337f628627ffca0
+  depends:
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 5020163
+  timestamp: 1790344001930
+  indexed_timestamp: 1790344001930
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/pytest-9.1.1-py313hca03da5_0.conda
+  sha256: d3a7aaef4d3166fc46f7ab0e66b592d8cd76e543e84938746c8bb435c84ed1f4
+  md5: 9a961b3a5ba5e7bfa79c05d634c8fe29
+  depends:
+  - iniconfig >=1.0.1
+  - packaging >=22
+  - pluggy >=1.5,<2
+  - pygments >=2.7.2
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  constrains:
+  - attrs >=19.2
+  - hypothesis >=3.56
+  - pytest-faulthandler >=2
+  license: MIT
+  license_family: MIT
+  size: 1352439
+  timestamp: 1789386197489
+  indexed_timestamp: 1789386197489
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.13.18-hc2e2225_100_cp313.conda
+  build_number: 100
+  sha256: 0f0ed201489ba3df944197e0ec5dc9f2e40d5a462b8c63e2fe08f97f6005bdea
+  md5: 0d60bb406b3591418d2c8379618cb5c8
+  depends:
+  - __osx >=12.1
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.9.0,<3.0a0
+  - libffi >=3.4.8,<3.5.0a0
+  - libmpdec >=4.0.0,<5.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.4,<7.0a0
+  - openssl >=3.5.9,<4.0a0
+  - python_abi * *_cp313
+  - readline >=8.2,<9.0a0
+  - sqlite >=3.50.2,<4.0a0
+  - tk >=8.6.15,<8.7.0a0
+  - tzdata
+  - xz >=5.8.4,<6.0a0
+  license: PSF-2.0
+  license_family: PSF
+  size: 13715899
+  timestamp: 1793062503617
+  indexed_timestamp: 1793062503617
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.15.3-h6a95711_100_cp315.conda
+  build_number: 100
+  sha256: 7d8b2cd6d1848cd6f56332d82dff0e3330f8b76d7a65fa5094adb5c6b3be7804
+  md5: a790bdcf67c7db07a036c37287efd577
+  depends:
+  - __osx >=12.1
+  - bzip2 >=1.0.8,<2.0a0
+  - libexpat >=2.10.0,<3.0a0
+  - libffi >=3.4.8,<3.5.0a0
+  - libmpdec >=4.0.1,<5.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - openssl >=3.5.10,<4.0a0
+  - python_abi 3.15.* *_cp315
+  - readline >=8.3,<9.0a0
+  - sqlite >=3.54.1,<4.0a0
+  - tk >=9.0.4,<9.1.0a0
+  - tzdata
+  - xz >=5.8.4,<6.0a0
+  - zstd >=1.5.7,<1.6.0a0
+  license: PSF-2.0
+  license_family: PSF
+  size: 13628225
+  timestamp: 1797272937606
+  indexed_timestamp: 1797330390200
+  python_site_packages_path: lib/python3.15/site-packages
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python_abi-3.13-5_cp313.conda
+  build_number: 5
+  sha256: d1430b541c328c7fe4ef4fb47600ebf0b818db44a26ad0161f10e505b6adbf8b
+  md5: bbc398ad77a58c4be50d7c2588a7c6e8
+  constrains:
+  - python 3.13.* *_cp313
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 5676
+  timestamp: 1790773292563
+  indexed_timestamp: 1790773292563
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/python_abi-3.15-5_cp315.conda
+  build_number: 5
+  sha256: d6ec7aeadde3553956672844ed142d02452b465a6229f5f7b0258b112cf115b2
+  md5: c3ac05267ca724a64c1b14a8ac5ad6c8
+  constrains:
+  - python 3.15.* *_cp315
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 5649
+  timestamp: 1790773343722
+  indexed_timestamp: 1790773343722
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/readline-8.3-h0b18652_0.conda
+  sha256: 22cf28d17df12004caeeaae6ec93a01e3f855eafece0b32a98976eef08968a34
+  md5: fed853901ec41684b9e08b0c7ee4d7f0
+  depends:
+  - __osx >=11.1
+  - ncurses >=6.5,<7.0a0
+  license: GPL-3.0-only
+  license_family: GPL
+  size: 475276
+  timestamp: 1754485689285
+  indexed_timestamp: 1754485689285
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/ruff-0.16.8-py313h46fb4a7_0.conda
+  sha256: 0026d3f7c7942d356c30d80dbf97c2acabfe2839090e447beadf52e2297e69b5
+  md5: f1078540fa7d72577c26d788c89e60fb
+  depends:
+  - __osx >=12.1
+  - python >=3.13,<3.14.0a0
+  - python_abi 3.13.* *_cp313
+  license: MIT
+  license_family: MIT
+  size: 7085696
+  timestamp: 1790668978118
+  indexed_timestamp: 1790668978118
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/sqlite-3.54.1-h1cce5ff_0.conda
+  sha256: b4a58fff9dca994e8483f30449fb9ba038cc6e54a372b0cf73e1a73b1fb2cab7
+  md5: d315a5b61440bc5749effb5763b205d5
+  depends:
+  - __osx >=12.1
+  - libzlib >=1.3.2,<2.0a0
+  - ncurses >=6.6,<7.0a0
+  - readline >=8.3,<9.0a0
+  - zlib >=1.3.2,<2.0a0
+  license: blessing
+  license_family: Other
+  size: 1236412
+  timestamp: 1794393361130
+  indexed_timestamp: 1794393361130
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/tk-8.6.15-hcd8a7d5_0.conda
+  sha256: d2f8bd6a7c62e4a5104134aff22c983b9b50970b9bbf731214504c613ced8042
+  md5: d1329e6c7292f448cdeed21290dd1035
+  depends:
+  - __osx >=11.1
+  - zlib >=1.2.13,<2.0.0a0
+  license: TCL
+  license_family: BSD
+  size: 3448719
+  timestamp: 1755244020166
+  indexed_timestamp: 1755244020166
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/tk-9.0.4-h4792a3e_1.conda
+  sha256: 1aae141d98c82838967655ea04975d07e88190ee9289327b83d5732a87b74e21
+  md5: 2c49c72385643e175b11a0d0b53a04ab
+  depends:
+  - __osx >=12.1
+  - libzlib >=1.3.2,<2.0a0
+  - zlib
+  license: TCL
+  license_family: BSD
+  size: 3907573
+  timestamp: 1786632616956
+  indexed_timestamp: 1786632616956
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.4-h9596fca_0.conda
+  sha256: c0ef06d075951c67bf0db380261cdd8213c96d9ea0a237fe4af0c1a6b5ff7977
+  md5: 01e055ae59656321b4a46396b1b1310d
+  depends:
+  - __osx >=12.1
+  license: LGPL-2.1-or-later and GPL-2.0-or-later and 0BSD
+  license_family: GPL2
+  size: 271758
+  timestamp: 1790074286813
+  indexed_timestamp: 1790074286813
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zlib-1.3.2-hb4cf58c_0.conda
+  sha256: 3dfa81321ce0fe70dffb95d71d1f5987f33b9add6389bb6e881af8ce78ad2621
+  md5: 20d6a8a398dcfa5aa728e95dc49084db
+  depends:
+  - __osx >=12.1
+  - libzlib 1.3.2 hb4cf58c_0
+  license: Zlib
+  license_family: OTHER
+  size: 79077
+  timestamp: 1780962568167
+  indexed_timestamp: 1780962568167
+- conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zstd-1.5.7-h817c040_0.conda
+  sha256: 6b3f0cddcf1800a6cf5150d1c3aef7f5088af859939de86416c8e08c1ca499d3
+  md5: f4b8cecc47f8ef5b20b51af6807b2ef1
+  depends:
+  - __osx >=12.1
+  - libzlib >=1.3.1,<2.0a0
+  - lz4-c >=1.9.4,<1.10.0a0
+  - xz >=5.6.4,<6.0a0
+  license: BSD-3-Clause AND GPL-2.0-or-later
+  license_family: BSD
+  size: 471230
+  timestamp: 1758039171969
+  indexed_timestamp: 1758039171969
+- pypi: ../conda-model/runtime
+  name: conda-model-core
+  requires_python: '>=3.10'
+- pypi: ./
+  name: conda-model-airllm
+  requires_python: '>=3.10'
