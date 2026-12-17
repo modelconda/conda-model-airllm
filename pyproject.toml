@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "conda-model-airllm"
 version = "0.1.0"
 description = "AirLLM adapter for conda-model: layer-shard cache, status line, and one-shot generation"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 # No PyPI dependencies: conda provides conda-model-core, airllm and torch (see the recipe).
 dependencies = []
 
@@ -19,7 +19,7 @@ testpaths = ["tests"]
 markers = ["posix(reason): needs POSIX shell scripts, flock or symlinks; skipped on Windows"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "FA", "I", "ISC", "RUF100", "T10", "TCH", "UP", "W"]
@@ -29,7 +29,7 @@ channels = ["https://repo.anaconda.com/pkgs/main"]
 platforms = ["linux-64", "osx-arm64"]
 
 [tool.pixi.dependencies]
-python = ">=3.10"
+python = ">=3.11"
 
 [tool.pixi.pypi-dependencies]
 conda-model-airllm = { path = ".", editable = true }

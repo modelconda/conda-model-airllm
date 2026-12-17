@@ -963,7 +963,7 @@ packages:
   indexed_timestamp: 1758039171969
 - pypi: ./
   name: conda-model-airllm
-  requires_python: '>=3.10'
+  requires_python: '>=3.11'
 - pypi: git+https://github.com/modelconda/conda-model-core.git?rev=f2e8cf929140d9c55b4051828aa3106b2053ca0f#f2e8cf929140d9c55b4051828aa3106b2053ca0f
   name: conda-model-core
   version: 0.2.0
