@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # ponytail: needed only while modelconda/conda-model is private. Remove once it's public.
+      - name: Read the private modelconda repositories
+        run: git config --global url."https://x-access-token:${MODELCONDA_READ_TOKEN}@github.com/modelconda/".insteadOf "https://github.com/modelconda/"
+        env:
+          MODELCONDA_READ_TOKEN: ${{ secrets.MODELCONDA_READ_TOKEN }}
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.74.0
+          environments: dev
+      - run: pixi run --locked --environment dev check

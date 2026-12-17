@@ -17,15 +17,15 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conda_model_airllm import cli as adapter
-from conda_model_airllm import driver, layer_shards
-from conda_model_airllm.exceptions import LayerShardError
 from conda_model_core import dispatch, paths
 from conda_model_core.exceptions import (
     InsufficientDiskSpaceError,
     ModelMaterializationError,
 )
 
+from conda_model_airllm import cli as adapter
+from conda_model_airllm import driver, layer_shards
+from conda_model_airllm.exceptions import LayerShardError
 from tests.helpers import ANSI_STYLE, file_entry
 from tests.helpers import pointer as make_pointer
 
