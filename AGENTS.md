@@ -14,7 +14,7 @@ or change the descriptor and the recipe in `modelconda/recipes` together.
 Model files arrive through the pointer and are verified before the adapter sees them. Never load
 Python code from model files.
 
-`tests/helpers.py` and `tests/conftest.py` are copied from `modelconda/conda-model`. Update them from
+`tests/helpers.py` and `tests/conftest.py` are copied from `modelconda/conda-model-core`. Update them from
 there instead of editing them here.
 
 Run `pixi run --locked --environment dev check` before every commit.
