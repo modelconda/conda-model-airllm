@@ -33,8 +33,8 @@ python = ">=3.10"
 
 [tool.pixi.pypi-dependencies]
 conda-model-airllm = { path = ".", editable = true }
-# ponytail: core from its git repository until conda-model-core 0.2.0 is released.
-conda-model-core = { git = "https://github.com/modelconda/conda-model.git", subdirectory = "runtime" }
+# ponytail: core from its git tag until conda-model-core 0.2.0 is on a channel.
+conda-model-core = { git = "https://github.com/modelconda/conda-model-core.git", rev = "f2e8cf929140d9c55b4051828aa3106b2053ca0f" }
 
 [tool.pixi.feature.dev.dependencies]
 pytest = ">=8"
