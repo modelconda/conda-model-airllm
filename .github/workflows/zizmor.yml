@@ -6,8 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,17 +16,17 @@ jobs:
   zizmor:
     name: Audit workflows
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The auditor persona reports everything, including likely false positives. Code scanning
-      # isn't available on private repositories, so findings show as annotations instead of
-      # SARIF, and they don't fail the run yet.
+      # The auditor persona reports everything, including likely false positives. Findings go to
+      # code scanning and don't fail the run yet.
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         continue-on-error: true
         with:
           persona: auditor
           version: 1.33.1
-          advanced-security: false
-          annotations: true
