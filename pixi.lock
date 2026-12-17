@@ -51,8 +51,8 @@ environments:
       - conda: https://repo.anaconda.com/pkgs/main/linux-64/zstd-1.5.7-h11fc155_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
-      - pypi: ../conda-model/runtime
       - pypi: ./
+      - pypi: git+https://github.com/modelconda/conda-model.git?subdirectory=runtime#e5cb9f1542b4595a6006e5d6e0fb7f4962c06c7a
       osx-arm64:
       - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
@@ -73,8 +73,8 @@ environments:
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.4-h9596fca_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zlib-1.3.2-hb4cf58c_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zstd-1.5.7-h817c040_0.conda
-      - pypi: ../conda-model/runtime
       - pypi: ./
+      - pypi: git+https://github.com/modelconda/conda-model.git?subdirectory=runtime#e5cb9f1542b4595a6006e5d6e0fb7f4962c06c7a
   dev:
     channels:
     - url: https://repo.anaconda.com/pkgs/main/
@@ -120,8 +120,8 @@ environments:
       - conda: https://repo.anaconda.com/pkgs/main/linux-64/zstd-1.5.7-h11fc155_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
-      - pypi: ../conda-model/runtime
       - pypi: ./
+      - pypi: git+https://github.com/modelconda/conda-model.git?subdirectory=runtime#e5cb9f1542b4595a6006e5d6e0fb7f4962c06c7a
       osx-arm64:
       - conda: https://repo.anaconda.com/pkgs/main/noarch/ca-certificates-2026.12.3-h59cdc77_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/noarch/tzdata-2026c-he532380_0.conda
@@ -146,8 +146,8 @@ environments:
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/tk-8.6.15-hcd8a7d5_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/xz-5.8.4-h9596fca_0.conda
       - conda: https://repo.anaconda.com/pkgs/main/osx-arm64/zlib-1.3.2-hb4cf58c_0.conda
-      - pypi: ../conda-model/runtime
       - pypi: ./
+      - pypi: git+https://github.com/modelconda/conda-model.git?subdirectory=runtime#e5cb9f1542b4595a6006e5d6e0fb7f4962c06c7a
 packages:
 - conda: https://repo.anaconda.com/pkgs/main/linux-64/_libgcc_mutex-0.1-main.conda
   sha256: 476626712f60e5ef0fe04c354727152b1ee5285d57ccd3575c7be930122bd051
@@ -961,9 +961,10 @@ packages:
   size: 471230
   timestamp: 1758039171969
   indexed_timestamp: 1758039171969
-- pypi: ../conda-model/runtime
-  name: conda-model-core
-  requires_python: '>=3.10'
 - pypi: ./
   name: conda-model-airllm
+  requires_python: '>=3.10'
+- pypi: git+https://github.com/modelconda/conda-model.git?subdirectory=runtime#e5cb9f1542b4595a6006e5d6e0fb7f4962c06c7a
+  name: conda-model-core
+  version: 0.2.0
   requires_python: '>=3.10'
