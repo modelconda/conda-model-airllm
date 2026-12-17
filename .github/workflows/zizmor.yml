@@ -1,0 +1,35 @@
+name: zizmor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    name: Audit workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          run-install: false
+          cache: false
+          global-environments: |
+            --channel https://conda.anaconda.org/conda-forge zizmor==1.33.1
+      # The auditor persona reports everything, including likely false positives. Findings show
+      # as annotations and don't fail the run.
+      - name: Run zizmor
+        run: zizmor --persona auditor --format github --no-exit-codes .
+        env:
+          GH_TOKEN: ${{ github.token }}
