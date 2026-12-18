@@ -4,7 +4,7 @@ Guidance for AI agents working in this repository.
 
 This is an engine adapter. It depends on `conda-model-core >=0.2,<0.3` and imports only the names
 listed as stable for 0.2 in conda-model's
-[how it works](https://modelconda.org/conda-model/how-it-works/#where-the-code-lives-and-the-plugincore-split).
+[how it works](https://modelconda.github.io/conda-model/how-it-works/#where-the-code-lives-and-the-plugincore-split).
 Anything else in core may change in a patch release.
 
 Core never imports this package. It runs it as `python -I -m conda_model_airllm` through the engine descriptor
