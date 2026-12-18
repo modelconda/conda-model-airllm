@@ -16,4 +16,5 @@ a model build that needs AirLLM depends on that engine.
 pixi run --locked --environment dev check
 ```
 
-The tests stub airllm, so they run without a GPU or model weights. Until `conda-model-core` 0.2.0 is on a channel, the workspace installs it from its `v0.2.0` tag.
+The tests stub airllm, so they run without a GPU or model weights. The development workspace
+installs `conda-model-core` from its `v0.2.0` tag.
